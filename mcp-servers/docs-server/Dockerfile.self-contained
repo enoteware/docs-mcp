@@ -1,0 +1,92 @@
+FROM node:22-alpine
+
+# Install wget for downloading docs
+RUN apk add --no-cache wget
+
+# Install dependencies
+WORKDIR /app
+COPY package*.json ./
+RUN npm install
+
+# Copy source code
+COPY . .
+
+# Build the application
+RUN npm run build
+
+# Remove dev dependencies
+RUN npm prune --omit=dev
+
+# Create docs directory
+RUN mkdir -p /docs
+
+# Download documentation during build
+WORKDIR /docs
+
+# Create directory structure
+RUN mkdir -p next typescript tailwind supabase neon
+
+# Download Next.js docs
+RUN cd next && \
+    wget --recursive --no-clobber --page-requisites --html-extension \
+    --convert-links --restrict-file-names=windows \
+    --domains=nextjs.org --no-parent \
+    --user-agent="Mozilla/5.0 (compatible; DocsMirror/1.0)" \
+    --wait=1 --random-wait \
+    https://nextjs.org/docs || true
+
+# Download TypeScript docs
+RUN cd typescript && \
+    wget --recursive --no-clobber --page-requisites --html-extension \
+    --convert-links --restrict-file-names=windows \
+    --domains=typescriptlang.org --no-parent \
+    --user-agent="Mozilla/5.0 (compatible; DocsMirror/1.0)" \
+    --wait=1 --random-wait \
+    https://www.typescriptlang.org/docs || true
+
+# Download Tailwind docs
+RUN cd tailwind && \
+    wget --recursive --no-clobber --page-requisites --html-extension \
+    --convert-links --restrict-file-names=windows \
+    --domains=tailwindcss.com --no-parent \
+    --user-agent="Mozilla/5.0 (compatible; DocsMirror/1.0)" \
+    --wait=1 --random-wait \
+    https://tailwindcss.com/docs || true
+
+# Download Supabase docs
+RUN cd supabase && \
+    wget --recursive --no-clobber --page-requisites --html-extension \
+    --convert-links --restrict-file-names=windows \
+    --domains=supabase.com --no-parent \
+    --user-agent="Mozilla/5.0 (compatible; DocsMirror/1.0)" \
+    --wait=1 --random-wait \
+    https://supabase.com/docs || true
+
+# Download Neon docs
+RUN cd neon && \
+    wget --recursive --no-clobber --page-requisites --html-extension \
+    --convert-links --restrict-file-names=windows \
+    --domains=neon.com,neon.tech --no-parent \
+    --user-agent="Mozilla/5.0 (compatible; DocsMirror/1.0)" \
+    --wait=1 --random-wait \
+    https://neon.tech/docs || true
+
+# Create fallback index files
+RUN echo '<!DOCTYPE html><html><head><title>Next.js Docs</title></head><body><h1>Next.js Documentation</h1><p>Local mirror of Next.js documentation.</p></body></html>' > next/index.html
+RUN echo '<!DOCTYPE html><html><head><title>TypeScript Docs</title></head><body><h1>TypeScript Documentation</h1><p>Local mirror of TypeScript documentation.</p></body></html>' > typescript/index.html
+RUN echo '<!DOCTYPE html><html><head><title>Tailwind Docs</title></head><body><h1>Tailwind CSS Documentation</h1><p>Local mirror of Tailwind CSS documentation.</p></body></html>' > tailwind/index.html
+RUN echo '<!DOCTYPE html><html><head><title>Supabase Docs</title></head><body><h1>Supabase Documentation</h1><p>Local mirror of Supabase documentation.</p></body></html>' > supabase/index.html
+RUN echo '<!DOCTYPE html><html><head><title>Neon Docs</title></head><body><h1>Neon Documentation</h1><p>Local mirror of Neon documentation.</p></body></html>' > neon/index.html
+
+# Set working directory back to app
+WORKDIR /app
+
+# Set environment variables
+ENV DOCS_PATH=/docs
+ENV NODE_ENV=production
+
+# Expose port
+EXPOSE 3000
+
+# Run the MCP server
+CMD ["sh", "-c", "tail -f /dev/null | node dist/index.js"]

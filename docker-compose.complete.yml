@@ -1,0 +1,27 @@
+version: "3.9"
+services:
+  docs-nginx:
+    image: nginx:alpine
+    container_name: docs-nginx
+    restart: unless-stopped
+    ports:
+      - "7780:80"
+    volumes:
+      - ~/.dev/docs:/usr/share/nginx/html:ro
+    depends_on:
+      - docs-mcp-server
+
+  docs-mcp-server:
+    build:
+      context: ./mcp-servers/docs-server
+      dockerfile: Dockerfile
+    container_name: docs-mcp-server
+    restart: unless-stopped
+    ports:
+      - "7803:3000"
+    volumes:
+      - ~/.dev/docs:/docs:ro
+    environment:
+      - DOCS_PATH=/docs
+      - NODE_ENV=production
+    # No health check needed for MCP servers

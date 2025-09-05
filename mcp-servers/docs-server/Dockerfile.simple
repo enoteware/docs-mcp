@@ -1,0 +1,45 @@
+FROM node:22-alpine
+
+# Install wget for downloading docs
+RUN apk add --no-cache wget
+
+# Install dependencies
+WORKDIR /app
+COPY package*.json ./
+RUN npm install
+
+# Copy source code
+COPY . .
+
+# Build the application
+RUN npm run build
+
+# Remove dev dependencies
+RUN npm prune --omit=dev
+
+# Create docs directory and download documentation
+RUN mkdir -p /docs/next /docs/typescript /docs/tailwind /docs/supabase /docs/neon
+
+# Download docs with simpler approach - just the main pages
+RUN wget -O /docs/next/docs.html "https://nextjs.org/docs" || echo "Failed to download Next.js docs"
+RUN wget -O /docs/typescript/docs.html "https://www.typescriptlang.org/docs" || echo "Failed to download TypeScript docs"  
+RUN wget -O /docs/tailwind/docs.html "https://tailwindcss.com/docs" || echo "Failed to download Tailwind docs"
+RUN wget -O /docs/supabase/docs.html "https://supabase.com/docs" || echo "Failed to download Supabase docs"
+RUN wget -O /docs/neon/docs.html "https://neon.tech/docs" || echo "Failed to download Neon docs"
+
+# Create simple index files
+RUN echo '<html><head><title>Next.js Docs</title></head><body><h1>Next.js Documentation</h1><p><a href="docs.html">View Docs</a></p></body></html>' > /docs/next/index.html
+RUN echo '<html><head><title>TypeScript Docs</title></head><body><h1>TypeScript Documentation</h1><p><a href="docs.html">View Docs</a></p></body></html>' > /docs/typescript/index.html
+RUN echo '<html><head><title>Tailwind Docs</title></head><body><h1>Tailwind CSS Documentation</h1><p><a href="docs.html">View Docs</a></p></body></html>' > /docs/tailwind/index.html
+RUN echo '<html><head><title>Supabase Docs</title></head><body><h1>Supabase Documentation</h1><p><a href="docs.html">View Docs</a></p></body></html>' > /docs/supabase/index.html
+RUN echo '<html><head><title>Neon Docs</title></head><body><h1>Neon Documentation</h1><p><a href="docs.html">View Docs</a></p></body></html>' > /docs/neon/index.html
+
+# Set environment variables
+ENV DOCS_PATH=/docs
+ENV NODE_ENV=production
+
+# Expose port
+EXPOSE 3000
+
+# Run the MCP server
+CMD ["sh", "-c", "tail -f /dev/null | node dist/index.js"]

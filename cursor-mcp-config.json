@@ -1,0 +1,18 @@
+{
+  "mcpServers": {
+    "docs-server": {
+      "command": "docker",
+      "args": [
+        "exec",
+        "-i", 
+        "docs-mcp-server-only",
+        "node",
+        "dist/index.js"
+      ],
+      "env": {
+        "DOCS_PATH": "/docs"
+      },
+      "description": "Self-contained documentation server with embedded Next.js, TypeScript, Tailwind, Supabase, and Neon docs. Provides fast offline access with no external dependencies."
+    }
+  }
+}

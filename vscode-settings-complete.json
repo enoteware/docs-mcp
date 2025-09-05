@@ -1,0 +1,14 @@
+{
+  "machine.contextProtocol.servers": {
+    "docs-server": {
+      "command": "docker",
+      "args": [
+        "exec",
+        "-i",
+        "docs-mcp-server",
+        "node",
+        "dist/index.js"
+      ]
+    }
+  }
+}

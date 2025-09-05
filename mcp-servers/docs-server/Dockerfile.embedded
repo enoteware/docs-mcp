@@ -1,0 +1,48 @@
+FROM node:22-alpine AS docs-downloader
+
+# Install wget for downloading docs
+RUN apk add --no-cache wget
+
+# Create docs directory
+WORKDIR /docs
+
+# Create directory structure
+RUN mkdir -p next typescript tailwind supabase neon
+
+# Copy the mirror script
+COPY ../../scripts/mirror-docs.sh /tmp/mirror-docs.sh
+RUN chmod +x /tmp/mirror-docs.sh
+
+# Download documentation
+ENV DOCS_DIR=/docs
+RUN /tmp/mirror-docs.sh
+
+# Main application stage
+FROM node:22-alpine AS app
+
+# Install dependencies
+WORKDIR /app
+COPY package*.json ./
+RUN npm install
+
+# Copy source code
+COPY . .
+
+# Build the application
+RUN npm run build
+
+# Remove dev dependencies
+RUN npm prune --omit=dev
+
+# Copy docs from downloader stage
+COPY --from=docs-downloader /docs /docs
+
+# Set environment variables
+ENV DOCS_PATH=/docs
+ENV NODE_ENV=production
+
+# Expose port
+EXPOSE 3000
+
+# Run the MCP server
+CMD ["sh", "-c", "tail -f /dev/null | node dist/index.js"]

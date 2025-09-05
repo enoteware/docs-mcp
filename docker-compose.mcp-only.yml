@@ -1,0 +1,12 @@
+services:
+  docs-mcp-server:
+    build:
+      context: ./mcp-servers/docs-server
+      dockerfile: Dockerfile.simple
+    container_name: docs-mcp-server-only
+    restart: unless-stopped
+    ports:
+      - "7803:3000"
+    environment:
+      - DOCS_PATH=/docs
+      - NODE_ENV=production

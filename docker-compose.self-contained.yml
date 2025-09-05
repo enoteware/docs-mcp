@@ -1,0 +1,23 @@
+services:
+  docs-nginx:
+    image: nginx:alpine
+    container_name: docs-nginx-self-contained
+    restart: unless-stopped
+    ports:
+      - "7780:80"
+    volumes_from:
+      - docs-mcp-server:ro
+    depends_on:
+      - docs-mcp-server
+
+  docs-mcp-server:
+    build:
+      context: ./mcp-servers/docs-server
+      dockerfile: Dockerfile.self-contained
+    container_name: docs-mcp-server-self-contained
+    restart: unless-stopped
+    ports:
+      - "7803:3000"
+    environment:
+      - DOCS_PATH=/docs
+      - NODE_ENV=production

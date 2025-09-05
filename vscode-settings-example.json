@@ -1,0 +1,7 @@
+{
+  "machine.contextProtocol.servers": {
+    "browser": { "url": "ws://localhost:7800" },
+    "puppeteer": { "url": "ws://localhost:7801" },
+    "stripe": { "url": "ws://localhost:7802" }
+  }
+}

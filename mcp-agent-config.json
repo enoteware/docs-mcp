@@ -1,0 +1,75 @@
+{
+  "mcpServers": {
+    "docs-server": {
+      "command": "docker",
+      "args": [
+        "exec",
+        "-i",
+        "docs-mcp-server",
+        "node",
+        "dist/index.js"
+      ],
+      "description": "Local documentation server with Next.js, TypeScript, Tailwind, Supabase, and Neon docs",
+      "tools": [
+        {
+          "name": "docs_search",
+          "description": "Search for content in local documentation",
+          "parameters": {
+            "query": "Search query to find in documentation",
+            "framework": "Framework to search in (next, typescript, tailwind, supabase, neon, all)"
+          }
+        },
+        {
+          "name": "docs_read", 
+          "description": "Read a specific documentation file",
+          "parameters": {
+            "path": "Path to the documentation file (e.g., next/routing/page)"
+          }
+        },
+        {
+          "name": "docs_list",
+          "description": "List available documentation files",
+          "parameters": {
+            "framework": "Framework to list files for (next, typescript, tailwind, supabase, neon, all)"
+          }
+        },
+        {
+          "name": "docs_get_url",
+          "description": "Get the local URL for a documentation path", 
+          "parameters": {
+            "path": "Documentation path (e.g., next/routing/page)"
+          }
+        }
+      ],
+      "env": {
+        "DOCS_PATH": "/docs"
+      }
+    }
+  },
+  "webUrls": {
+    "docs-nginx": {
+      "baseUrl": "http://localhost:7780",
+      "description": "HTTP access to mirrored documentation",
+      "endpoints": {
+        "nextjs": "http://localhost:7780/next/",
+        "typescript": "http://localhost:7780/typescript/",
+        "tailwind": "http://localhost:7780/tailwind/",
+        "supabase": "http://localhost:7780/supabase/",
+        "neon": "http://localhost:7780/neon/"
+      }
+    }
+  },
+  "setup": {
+    "prerequisites": [
+      "Docker must be running",
+      "Run 'docker compose -f docker-compose.complete.yml up -d' to start services",
+      "Run './scripts/mirror-docs.sh' to download/update documentation"
+    ],
+    "commands": {
+      "start": "docker compose -f docker-compose.complete.yml up -d",
+      "stop": "docker compose -f docker-compose.complete.yml down",
+      "update_docs": "./scripts/mirror-docs.sh",
+      "check_status": "docker ps --filter 'name=docs-'"
+    }
+  }
+}
